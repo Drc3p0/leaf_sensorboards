@@ -1,0 +1,226 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "87d34091-3b7d-4c2c-8577-685a38b6aeb8")
+	(paper "A3")
+	(title_block
+		(title "Leaf Sensor NYU v2 r2: three Qwiic sensor banks")
+		(date "2026-11-13")
+		(rev "v2 r2")
+		(company "SporkLogic / Darcy Neal")
+	)
+	(lib_symbols)
+	(text "Bank C, 45 degree arm, upside-down over the leaf: AS7341 spectral (switch 0x73) + SHTC3 humidity/temperature. \n"
+		(exclude_from_sim no)
+		(at 121.92 201.93 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "05140db4-68fb-4951-a3d2-96c9f26435b6")
+	)
+	(text "Three small 2-layer 0.8 mm boards on the leaf holder, all parts on the front. ONE 4-wire Qwiic cable comes from the MCU to bank A or C; short Qwiic jumpers go A -> B -> C.\nWHERE THEY GO: bank A on the top arm facing up; bank B underneath the leaf facing up at it; bank C on the 45 degree arm,\nupside-down, facing down at the leaf top. Each board has a Qwiic IN on one edge and a Qwiic OUT on the opposite edge (interchangeable).\nWHAT IS MEASURED: light spectrum at three points (AS7341 x3: sky, leaf top, leaf underside), illuminance (VEML7700, bank A), leaf surface temperature\n(MLX90614, bank B), air humidity + temperature (SHTC3, bank C). The two AS7341 aimed at the leaf need a 1 cm radius spot.\nHOW IT TALKS: one I2C trunk from the MCU at 3.3 V / 100 kHz. On the trunk: VEML7700 0x10, MLX90614 0x5A, SHTC3 0x70, and three TCA9543A switches at 0x71 (A),\n0x72 (B), 0x73 (C). Each switch's channel 0 is that bank's AS7341 (0x39) at 1.8 V. Select one switch channel at a time: write 0x01, read the AS7341, write 0x00.\nHOW IT IS POWERED: the MCU's Qwiic 3.3 V. Each bank has an AP2112K-1.8 for its AS7341 and its switch. No 5 V, no 1.8 V on any cable. Under 5 mA total worst case.\nCABLES: standard Qwiic / STEMMA QT 4-wire cables. Pins 1 GND, 2 3V3, 3 SDA, 4 SCL everywhere. Keyed, cannot be reversed. Trunk pull-ups 4.7k on bank A (JP101/JP102).\nTESTABILITY: 0.8 mm test pads on every rail and bus and on each switch reset, numbered on the front, mapped on the back; all passives 0603.\nREFERENCES: bank A 1xx, bank B 2xx, bank C 3xx. Every part has LCSC and MPN fields for JLCPCB assembly."
+		(exclude_from_sim no)
+		(at 35.56 55.88 0)
+		(effects
+			(font
+				(face "KiCad Font")
+				(size 2 2)
+			)
+			(justify left)
+		)
+		(uuid "6314fc59-bfe2-42ae-ad79-b89ab1c8a7ae")
+	)
+	(text "Bank A, top arm facing up: AS7341 spectral (switch 0x71) + VEML7700 illuminance. Trunk pull-ups."
+		(exclude_from_sim no)
+		(at 120.65 123.19 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "6a44a434-3e69-4b72-a2e7-b76c2b3b145b")
+	)
+	(text "LEAF SENSOR NYU v2 r2 (Qwiic daisy chain)"
+		(exclude_from_sim no)
+		(at 35.56 31.75 0)
+		(effects
+			(font
+				(size 4 4)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "86de2d97-547d-487c-939c-c61bafd05a3b")
+	)
+	(text "ABOUT THE POWER SYMBOLS: the GND / +3V3 / +1V8 symbols on the three sheets are LOCAL power symbols."
+		(exclude_from_sim no)
+		(at 35.56 76.2 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid "985cf795-cfaf-4652-8727-6ad67481b17e")
+	)
+	(text "Bank B, underneath the leaf: AS7341 spectral (switch 0x72) + MLX90614 leaf surface temperature. "
+		(exclude_from_sim no)
+		(at 120.65 166.37 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a304f111-d40a-4a41-bc4c-4d1bc0fba2e2")
+	)
+	(sheet
+		(at 35.56 191.77)
+		(size 78.74 27.94)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "026fcfb0-ce09-4a68-8fcc-aa2c3dd5f6b4")
+		(property "Sheetname" "bankC"
+			(at 35.56 191.06 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "bankC.kicad_sch"
+			(at 35.56 220.29 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "leaf_sensor_v2"
+				(path "/87d34091-3b7d-4c2c-8577-685a38b6aeb8"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 35.56 148.59)
+		(size 78.74 27.94)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "62379129-d812-48d6-b847-e992e6695bd2")
+		(property "Sheetname" "bankB"
+			(at 35.56 147.88 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "bankB.kicad_sch"
+			(at 35.56 177.11 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "leaf_sensor_v2"
+				(path "/87d34091-3b7d-4c2c-8577-685a38b6aeb8"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 35.56 106.68)
+		(size 78.74 27.94)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "a8c05d82-7976-470d-a686-37b2fdc6d31e")
+		(property "Sheetname" "bankA"
+			(at 35.56 105.97 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "bankA.kicad_sch"
+			(at 35.56 135.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "leaf_sensor_v2"
+				(path "/87d34091-3b7d-4c2c-8577-685a38b6aeb8"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

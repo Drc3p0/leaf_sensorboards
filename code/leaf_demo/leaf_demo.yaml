@@ -1,0 +1,44 @@
+# Live-readings demo for the Leaf Sensor NYU v2 r2 three-board Qwiic chain,
+# running on an Adafruit ESP32 Feather V2. Plug the Feather into USB, open a
+# serial monitor at 115200 baud, and a readable dashboard prints every 5 s.
+# No WiFi, no Home Assistant. Reading code lives in leaf_demo.h.
+# Flash + watch: ./flash.sh      Watch only: ./flash.sh logs
+esphome:
+  name: leaf-demo
+  friendly_name: leaf-demo
+  includes:
+    - leaf_demo.h
+
+esp32:
+  board: adafruit_feather_esp32_v2
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO
+  baud_rate: 115200
+  logs:
+    # Reads block the loop for ~0.5 s per pass; silence the "slow loop" nag.
+    component: ERROR
+
+# Feather V2: GPIO2 gates 3.3 V to the STEMMA QT connector (and the NeoPixel).
+# Without it high, the whole sensor chain is unpowered.
+output:
+  - platform: gpio
+    pin: 2
+    id: stemma_power
+
+# Boot scan off: the chain isn't powered until the first interval fires.
+i2c:
+  id: bus_a
+  sda: 22
+  scl: 20
+  scan: false
+  frequency: 100kHz
+
+interval:
+  - interval: 5s        # <-- change this to read faster or slower
+    then:
+      - output.turn_on: stemma_power
+      - lambda: |-
+          leaf_demo::run(id(bus_a));

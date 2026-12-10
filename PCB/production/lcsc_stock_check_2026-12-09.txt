@@ -1,0 +1,16 @@
+12 unique parts (44 placed) 
+
+    C14663  ok           36798094  Basic    100nF / Capacitor_SMD:C_0603_1608Metric
+    C59782  ok            1261141  Extended 1uF / Capacitor_SMD:C_0603_1608Metric
+  C3029343  ok              27263  Extended Qwiic IN / Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal
+  C3029343  ok              27263  Extended Qwiic OUT / Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal
+  C1850416  ok               3911  Extended VEML7700 / LeafSensor:Vishay_VEML7700
+  C2655145  ok                603  Extended AS7341 / Package_LGA:AMS_OLGA-8_2x3.1mm_P0.8mm
+  C2653307  ok                680  Extended TCA9543A / Package_SO:TSSOP-14_4.4x5mm_P0.65mm
+   C176944  ok              31121  Extended AP2112K-1.8 / Package_TO_SOT_SMD:SOT-23-5
+  C3663353  LOW STOCK         153  Extended MLX90614ESF-BAA / Package_TO_SOT_THT:TO-39-4
+    C25804  ok           48000496  Basic    10k / Resistor_SMD:R_0603_1608Metric
+    C23162  ok           19067178  Basic    4.7k / Resistor_SMD:R_0603_1608Metric
+   C194656  ok               7859  Extended SHTC3 / Sensor_Humidity:Sensirion_DFN-4-1EP_2x2mm_P1mm_EP0.7x1.6mm
+--- SHTC3 candidates (temporarily blanking its LCSC so suggest looks it up)
+

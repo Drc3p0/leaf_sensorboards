@@ -1,0 +1,5 @@
+.venv/
+.esphome/
+arduino/build/
+*.log
+.DS_Store

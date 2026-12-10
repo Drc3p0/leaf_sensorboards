@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "LeafSensor")(type "KiCad")(uri "${KIPRJMOD}/LeafSensor.pretty")(options "")(descr "project footprints"))
+)

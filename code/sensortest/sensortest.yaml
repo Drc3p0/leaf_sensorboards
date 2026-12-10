@@ -1,0 +1,43 @@
+# Functional tester for the Leaf Sensor NYU v2 r2 three-board Qwiic chain
+# (leaf_sensor_v2.kicad_sch), run from an Adafruit Feather ESP32 V2.
+# No WiFi/HA — results print over the USB console every 10 s as PASS/FAIL
+# lines (test logic lives in leaf_test.h). Flash + watch: ./flash.sh
+esphome:
+  name: sensortest
+  friendly_name: sensortest
+  includes:
+    - leaf_test.h
+
+esp32:
+  board: adafruit_feather_esp32_v2
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO
+  baud_rate: 115200
+  logs:
+    # The suite blocks the loop ~1 s while integrating; that's fine here.
+    component: ERROR
+
+# Feather V2: GPIO2 gates 3.3V to the STEMMA QT connector (and the NeoPixel) —
+# without it high, the whole sensor chain is unpowered.
+output:
+  - platform: gpio
+    pin: 2
+    id: stemma_power
+
+# Boot scan off: the suite does its own census once STEMMA power is up.
+i2c:
+  id: bus_a
+  sda: 22
+  scl: 20
+  scan: false
+  frequency: 100kHz
+
+interval:
+  - interval: 10s
+    then:
+      - output.turn_on: stemma_power
+      - lambda: |-
+          leaf_test::run(id(bus_a));
