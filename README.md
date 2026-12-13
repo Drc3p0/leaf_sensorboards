@@ -7,25 +7,30 @@ into USB, open a serial monitor, and you get readings.
 
 What's in this folder:
 
-- `arduino/leaf_firmware/` is the firmware, a plain Arduino sketch. It prints
+- `code/arduino/leaf_firmware/` is the firmware, a plain Arduino sketch. It prints
   readings, runs a 31-check self-test at power-up, and has two power
   configurations described below. It builds for the Feather ESP32 V2 and the
   Metro RP2350 and should port to anything else with Wire and a Qwiic port.
-- `arduino/build.sh` plus three double-clickable `.command` files compile
+- `code/arduino/build.sh` plus three double-clickable `.command` files compile
   and flash it using the `arduino-cli` that ships inside Arduino IDE 2.
 - `WEATHERPROOFING.md` covers coating and protecting the boards outdoors.
-  Read it before applying anything; the sensors can't be coated.
-- `leaf_demo/` and `sensortest/` are the earlier ESPHome versions of the
-  same firmware and self-test that I used to debug the hardware. They still work but need ESPHome installed. The Arduino sketch replaces both.
-- `production/` is what JLCPCB needs to make and assemble more boards: the
-  BOM with LCSC part numbers, the pick-and-place file, the panelized
+  Read it before spraying anything; the sensors can't be coated.
+- `code/leaf_demo/` and `code/sensortest/` are the earlier ESPHome versions of the
+  same firmware and self-test. They still work but need ESPHome installed;
+  the Arduino sketch replaces both.
+- `PCB/` is the KiCad 9 project for the three bank boards: schematic
+  (`leaf_sensor_v2.kicad_sch` with one sheet per bank), board file, the
+  project's own symbol and footprint libraries, and the ERC/DRC reports.
+  Every part carries an `LCSC` field.
+- `PCB/production/` is what JLCPCB needs to make and assemble more boards:
+  the BOM with LCSC part numbers, the pick-and-place file, the panelized
   gerbers, and the ordering options used for the first run. See "Making
   more boards" at the end.
 
 ## Just looking at readings
 
-1. Plug the sensor chain into the Feather's STEMMA QT connector. Either end of
-   the chain works.
+1. Plug the sensor chain into the board's STEMMA QT connector. Either end of
+   the chain works, it's a daisy chain.
 2. Plug the board into USB.
 3. Open a serial monitor at 115200 baud. On a Mac or Linux box,
    `screen /dev/cu.usbserial-XXXX 115200` does it (find the name with
@@ -110,13 +115,14 @@ chain, waits for it to settle, reads everything once, and goes back to sleep.
 The chain's average draw becomes microamps. This needs two things: a GPIO
 that switches the rail, and a core with deep sleep. The Feather ESP32 V2 has
 both (GPIO2 gates its STEMMA QT power). On a board with no rail switch, such
-as the Metro RP2350, either disable the Qwiic power-off mode, or add a load-switch breakout or a P-channel MOSFET inline on the Qwiic VCC wire, drive its enable from a spare pin, and name that pin
+as the Metro RP2350, add a load-switch breakout or a P-channel MOSFET inline
+on the Qwiic VCC wire, drive its enable from a spare pin, and name that pin
 as `LEAF_RAIL_PIN` in `board.h`. Without deep sleep the firmware still cuts
 the rail but the MCU just waits, which saves far less; the MCU awake draws
 more than the whole sensor chain does.
 
-Which version to use: **low power** if the deployment is on a battery and the
-controller is the Feather; **portable** for everything else. The sensor saving
+Which to present: low power if the deployment is on a battery and the
+controller is the Feather; portable for everything else. The sensor saving
 only counts when the controller sleeps too.
 
 There's also `POWER_ALWAYS_ON`, which does nothing clever. Useful on the
@@ -129,7 +135,7 @@ its own, plus the board core: "esp32" by Espressif for the Feather, and
 "Raspberry Pi Pico/RP2040/RP2350" by Earle Philhower for the Metro. Both are
 installed through Boards Manager in the IDE.
 
-On a Mac, double-click one of these in `arduino/`:
+On a Mac, double-click one of these in `code/arduino/`:
 
 - `flash_feather_portable.command`: compile the portable configuration,
   flash the Feather, open a monitor.
@@ -143,14 +149,14 @@ file because it arrived as a download, right-click it and pick Open once.
 From a terminal on any OS:
 
 ```sh
-cd arduino
+cd code/arduino
 ./build.sh feather flash 1    # portable
 ./build.sh feather flash 2    # low power
 ./build.sh metro flash 1      # Metro RP2350 (needs a rail switch for mode 2)
 ./build.sh all                # compile both boards, flash nothing
 ```
 
-Or open `arduino/leaf_firmware/leaf_firmware.ino` in the Arduino IDE, pick
+Or open `code/arduino/leaf_firmware/leaf_firmware.ino` in the Arduino IDE, pick
 the board, set `POWER_MODE` at the top of the file, and press Upload.
 
 One thing to know about the Metro: arduino-pico cores older than the Metro
@@ -163,7 +169,7 @@ modes.
 
 ## Changing things
 
-All in `arduino/leaf_firmware/`:
+All in `code/arduino/leaf_firmware/`:
 
 - Power mode and read interval: `POWER_MODE` and `READ_INTERVAL_S` at the
   top of `leaf_firmware.ino`. `SELFTEST_AT_BOOT` turns the self-test off if
@@ -211,7 +217,7 @@ Readings fine, then intermittent checksum errors once it's outdoors:
 condensation or corrosion on the I2C traces. This is exactly what the
 conformal coating in `WEATHERPROOFING.md` is for.
 
-SHTC3 pegged near 100% RH: most likely covered in dew. Don't trust the optical readings from that
+SHTC3 pegged near 100% RH: dew. Don't trust the optical readings from that
 pass.
 
 The flash tool says the serial port is busy: another serial monitor is still
@@ -223,7 +229,7 @@ uses 230400; drop it to 115200 in the `fqbn_for` line if it still happens.
 
 ## Making more boards
 
-`production/` has everything for a JLCPCB PCBA order of the three-bank set:
+`PCB/production/` has everything for a JLCPCB PCBA order of the three-bank set:
 
 - `leaf_sensor_v2_r2_bom_jlcpcb.csv`: the BOM in JLCPCB's column layout
   (Designator, Footprint, Quantity, Value, LCSC Part #). Every one of the
@@ -235,7 +241,7 @@ uses 230400; drop it to 115200 in the `fqbn_for` line if it still happens.
   rails, 101.35 x 117.48 mm.
 - `ordering_instructions.txt`: the board options from the first order (2
   layers, 1.6 mm, lead-free HASL, red mask).
-- `lcsc_stock_check_<date>.txt`: the last live check of every part against
+- `lcsc_stock_check_<date>.log`: the last live check of every part against
   JLCPCB's catalog. Re-check before ordering; stock moves.
 
 Things to know when you order:
@@ -252,12 +258,12 @@ Things to know when you order:
   connector that mates with standard Qwiic/STEMMA QT cables. It is not the
   JST-branded SM04B-SRSS-TB, though the footprint is the same.
 - Part numbers live in the schematic as an `LCSC` field on every symbol, so
-  any BOM you export from KiCad carries them. The KiCad project is
-  `leaf_sensor_v2` under `variants/v2-qwiic-r2/` in the hardware repo.
+  any BOM you export from KiCad carries them. The KiCad project is in
+  `PCB/`; open `PCB/leaf_sensor_v2.kicad_pro`.
 
 ## References
 
-- Schematic and PCB: KiCad project `leaf_sensor_v2`.
+- Schematic and PCB: `PCB/leaf_sensor_v2.kicad_pro` (KiCad 9).
 - [Adafruit ESP32 Feather V2 pinout](https://learn.adafruit.com/adafruit-esp32-feather-v2/pinouts)
 - [Adafruit Metro RP2350 guide](https://learn.adafruit.com/adafruit-metro-rp2350)
 - Datasheets: ams AS7341, Vishay VEML7700, Melexis MLX90614, Sensirion

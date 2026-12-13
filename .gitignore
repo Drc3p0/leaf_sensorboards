@@ -1,5 +1,8 @@
 .venv/
 .esphome/
-arduino/build/
+code/arduino/build/
 *.log
 .DS_Store
+*-backups/
+~*.lck
+_autosave-*
