@@ -1,8 +1,8 @@
 # Weatherproofing the leaf sensor boards
 
-Notes for whoever takes the v2 r2 boards outdoors. The three bank boards sit
-in an unsealed box with a leaf poking in, so they will see rain splash, dew
-every morning, pollen, and bugs. Conformal coating protects the solder joints
+Notes for whoever takes the leaf sensor boards outdoors. The three bank boards sit
+in an unsealed box with a leaf poking in, so they will see potential rain splash, dew
+every morning, pollen, dust, and bugs. Conformal coating protects the solder joints
 and traces. It cannot go on the sensors, so most of this is about what to
 mask, what to put in front of each sensor instead, and how to check that
 nothing changed.
@@ -11,16 +11,17 @@ nothing changed.
 
 Rules that apply to every board:
 
-1. Never coat a sensing surface. Not a thin pass, not a thinned coat, not
-   tape left in place. A coated sensor is a replaced sensor.
+1. Never coat a sensing surface. A coated sensor will need to be replaced.
 2. Protection goes in front of a sensor as a separate, flat, replaceable
    part (a window or a membrane), never on it. A separate part has a constant
-   effect that can be measured once and corrected for. A coating does not.
-3. Coating: MG Chemicals 419D acrylic, brushed, under a fume hood that
+   effect that can be measured once and corrected for.
+3. Conformal coating: No silicone. Silicone outgassing is a known risk to optical
+windows inside an enclosure, where siloxane vapour condenses on the coolest
+surfaces and leaves a film that does not wipe off. Acrylic conformal coating is the safest bet. Recommended coating: MG Chemicals 419D acrylic, brushed, under a fume hood that
    exhausts outdoors. Sensors and all six Qwiic connectors masked.
-4. Record baseline readings before coating and repeat them after, and again
+1. Record baseline readings before coating and repeat them after, and again
    after adding windows, so each step's effect is known.
-5. Run the firmware self-test after any coating, rework, or recabling.
+2. Run the firmware self-test after any coating, rework, or recabling.
 
 Per-board summary. Details and reasons follow in the rest of the document.
 
@@ -33,18 +34,17 @@ Per-board summary. Details and reasons follow in the rest of the document.
 Window all three AS7341s or none of them, so the three spectral channels stay
 comparable without a per-bank correction.
 
-How necessary each piece of protection is, per sensor. "Survives bare" means
-the part itself is not damaged by outdoor exposure; the protection column is
-then about reading quality. Conformal coating is a separate matter: it goes
-on every board, up to the base of each sensor's sidewall, and never on a
-sensing surface (see "Coating").
+What each sensor is as built, what happens to it outdoors with nothing added,
+what can be added in front of it, and what that buys. Conformal coating is a
+separate matter from all of this: it goes on every board, up to the base of
+each sensor's sidewall, and never on a sensing surface (see "Coating").
 
-| Sensor | Bank | Survives bare outdoors | Protection in front of it | Necessity |
-| --- | --- | --- | --- | --- |
-| AS7341 (U101, U201, U301) | A, B, C | Yes, closed glass-window package | Glass window | Optional for short runs; recommended for long runs (dirt and dew lower the counts with no error flag). All three or none. |
-| VEML7700 (U102) | A | Yes, clear-top molded package | Shares bank A's glass window | Same as the AS7341 on bank A. |
-| MLX90614 (U202) | B | Yes, hermetic metal can | Polyethylene IR film on a standoff ring | Optional. Without it, readings after a dew event are suspect until the optics dry. |
-| SHTC3 (U302) | C | No, open humidity element drifts from dust, salt and contaminants | ePTFE membrane over the port | Mandatory for any deployment longer than a bench test. |
+| Sensor (bank) | How the sensor is built | What happens when left bare outdoors | What can be added to protect it | effects of protection layer | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| AS7341 (A, B, C) | Sealed package, die under a glass window | Part survives. Dust, pollen and dew on the window scatter light; spectral channels skew and counts drift down with no error flag. Needs periodic wiping. | Flat glass window (borosilicate cover slip or fused silica) in front | Window takes the dirt and dew instead; it is wipeable and replaceable. Constant few-percent loss, measured once and divided out. | Protection optional for short runs. Recommended for long runs. Protect all three AS7341's or none. |
+| VEML7700 (A) | Sealed package, die under clear molding | Part survives. Same optical fouling as the AS7341; years of direct sun can slightly yellow the molding. | Shares bank A's glass window | Same as above. | Same as the AS7341 on bank A: Protection optional for short runs. Recommended for long runs. |
+| MLX90614 (B) | Hermetic metal can with a silicon IR window | Part survives. Dew or dirt on the window reads as a cooler or warmer scene, no error flag; clears when it dries or is wiped. | Polyethylene IR film on a standoff ring (glass and acrylic block its 8 to 14 µm band) | Film takes the dew. Constant loss absorbed by the sensor's emissivity setting, set once against an ice-water check. Film must stay taut and clean. | Protection optional. Without it, distrust readings after a dew event until the optics dry. |
+| SHTC3 (C) | Open port to the air; the humidity element is exposed by design | Part degrades. Humidity above about 80% for long periods causes a reversible offset (fixable by Sensirion's bake and rehydrate procedure). Dust, salt and chemical contamination cause permanent drift. | ePTFE membrane patch over the port | Dust and salt stay out. Equilibrium humidity and temperature readings unchanged; response to a change is slower. Reversible offset still possible in sustained high humidity. | Mandatory for any deployment longer than a bench test. |
 
 ## Why the sensors can't be coated
 
@@ -288,7 +288,7 @@ ratio per channel) and keep the ratio with the data. Tilt the arm a few
 degrees if the mount allows so water runs off rather than pooling. Clean the
 window on a schedule: this board's counts drift down as dirt builds up, with
 no error flag to say so. This is the one board where a hydrophobic treatment
-on the outside of the window earns its keep.
+on the outside of the window would be helpful.
 
 ### Bank B: under the leaf, faces up (AS7341 U201, MLX90614 U202)
 
@@ -322,10 +322,9 @@ else. It is the only genuinely open sensing element on the rig, and dust or
 salt on it is permanent drift, so this is the one protection that counts as
 mandatory. A membrane does not change the humidity or temperature the sensor
 settles to; it only slows how fast it follows a change. Keep the air volume
-under the membrane as small as possible and the membrane area as large as
-the part allows. Sensirion's
-[SF2 filter cap](https://my.element14.com/sensirion/sf2/filter-cap-ip67-humidity-temp/dp/1892485)
-is the model to copy (a 0.13 mm membrane, 1.5 micron pores, over a minimal
+under the membrane as small as possible. Sensirion's
+[SF2 filter cap](https://sensirion.com/products/catalog/SF2-filter-cap)
+is the model to buy or copy (a 0.13 mm membrane, 1.5 micron pores, over a minimal
 cavity, IP67), though it fits the SHT2x/SHT4x footprint rather than the
 SHTC3.
 
@@ -333,7 +332,7 @@ The AS7341 can usually go without a window under the roof. Add the same
 glass as the other banks only if the deployment is long or dusty, and then
 add it to all three.
 
-### Window materials, in one place
+### Window materials
 
 For the AS7341 and VEML7700: anything clear in the visible that still passes
 415 nm, where the AS7341's F1 channel sits. That is near where many plastics
@@ -346,7 +345,7 @@ material name.
 For the MLX90614: something transparent at 8 to 14 microns. Thin polyethylene
 is the cheap answer; ordinary LDPE bag film also passes long-wave IR but is
 thinner and tears. Silicon, germanium or zinc selenide windows are the
-optical-grade version at optical-grade prices.
+optical-grade version (at optical-grade prices).
 
 For the SHTC3: ePTFE membrane as above.
 
@@ -356,41 +355,40 @@ Anything applied to the sensing surface itself: coating, nano-coatings,
 hydrophobic sprays, clear tape left in place. Hydrophobic treatment on the
 outside of a window is fine. On the sensor, no.
 
-## The box opens and closes, so it is never sealed
+## Box characteristics
 
 The boards live in a weather-protective box whose cover opens for a minute
 or two at intervals as part of the experiment (readings in fresh air versus
 readings in the enclosed volume). That changes several things compared with
 a sealed instrument enclosure:
 
-- Desiccant is of limited use. A pack buffers humidity between openings but
-  every open cycle refills the box with outside air, so it saturates quickly
-  and stops doing anything. Skip it, or treat it as a short-term aid only
-  and expect to swap it often.
-- A pressure-equalising vent plug is unnecessary; the cover does that job.
-- The SHTC3 should measure box air, because the enclosed-versus-fresh
-  comparison is the point. Mount bank C inside the box, not through the
-  wall. The membrane over its port still goes on.
-- Dew is the main hazard, and the opening cycle makes it worse rather than
-  better. Each opening at dawn or dusk lets saturated air in; when the cover
-  closes, that air meets surfaces that may be cooler than it, and water
-  condenses on exactly the windows and optics the readings depend on. The
-  per-board windows, hoods and drip lips above are what limit the damage;
-  nothing about the box prevents it. Expect fogged readings for some minutes
-  after a close that follows a humid opening, and use the SHTC3's pegged
-  humidity line as the flag.
+
+- In sun the box runs warmer than the outside air.
+  Warm box air holds the same water at a lower relative humidity, so by day
+  the enclosed readings will be drier and warmer than the fresh-air ones, and opening a warm box
+  does not cause condensation: incoming air meets surfaces warmer than its
+  dew point. The dew risk is the other end of the day. After sunset a thin
+  box, and anything facing the open sky, radiates heat and can drop below
+  the air temperature; bank A's window, which points straight up, is the
+  first thing to fog, box open or closed. Expect potential fogged optics from around
+  sunset until the sun has warmed things again, and use the SHTC3's pegged
+  humidity line as the flag. The per-board windows, hoods and drip lips are
+  what limit the damage; the box itself neither causes nor prevents it.
+- Each open and close is also a temperature step. The SHTC3 and the
+  MLX90614's body temperature will swing by whatever the box-to-ambient
+  difference is, and the AS7341s read differently warm than cool. Another
+  reason to treat the first readings after each transition as settling.
 - Readings during the transition are neither fresh-air nor enclosed. Treat
   the first readings after each open and each close as settling, and log
   which state the cover is in alongside every reading so the two populations
-  can be separated later. The firmware does not know about the cover; that
-  tag has to come from whatever drives it.
-- The gasket still matters for rain and bugs. Fine mesh over any gap the
-  cover leaves when closed, and a lip or channel so water running off the
-  cover does not drip onto the boards when it opens.
+  can be separated later. The firmware currently does not know about the box cover behavior.
+- The mesh gasket still matters for rain and bugs. Fine mesh over any openings, and a lip or channel to direct water away from electronics.
 
-## Box-level things that bite
+## Box-level contamination concerns
 
-- Dew. Condensation fogs every optical window at dawn and quietly skews the
+- Dew. Surfaces that face the night sky radiate heat and fall below the air
+  temperature, so from evening until the morning sun they collect
+  condensation. That might fog the optical windows and quietly skews the
   MLX90614, because water absorbs long-wave IR and a fogged window reads
   closer to droplet temperature, with no error flag. Design around it: hoods
   and drip lips, apertures angled down where possible, and treat data as
@@ -399,7 +397,7 @@ a sealed instrument enclosure:
 - Bugs. Vented boxes collect spiders and ants reliably. Fine mesh on every
   vent.
 - Corrosion. Bare-PCB corrosion and condensation across I2C traces show up
-  as flaky-bus behaviour, intermittent NACKs. That is what the conformal
+  as flaky-bus behaviour, intermittent NACKs/SDA signals. That is what the conformal
   coating is actually for.
 - IP ratings. Nobody can put an IP rating on these boards. IP ratings
   certify enclosures, not components. The useful question is which parts
